@@ -26,6 +26,7 @@ input,textarea{width:100%;min-height:50px;border:2px solid var(--line);border-ra
 .syl{font:600 28px/1.3 Outfit,sans-serif;color:var(--sub)}.syl b{color:var(--hot);font-size:38px;font-weight:800}
 mark{background:none;color:var(--hot);font-weight:800}
 .opts{display:grid;gap:10px;margin:14px 0}.opts button{text-align:left;font-size:18px}
+.ir{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .good{border-color:var(--ok)!important;color:var(--ok)}.bad{border-color:var(--hot)!important;color:var(--hot)}
 .fb{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--soft)}.fb b{font-size:18px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.row button{font-size:17px}.slot{min-height:62px;border-bottom:3px solid var(--line);padding-bottom:8px}
@@ -142,6 +143,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 const snd=(t,l='듣기',r='')=>`<button data-say="${esc(t)}" data-r="${r}">${l}</button>`;
 
 /* 단어 도우미 */
+const irr=(w,p)=>!!p&&![w+'ed',w+'d',w.replace(/y$/,'i')+'ed',w+w.slice(-1)+'ed'].includes(p); // 불규칙 과거형인지
 const forms=o=>{const w=o.w,e=w.replace(/e$/,'');return[w,w+'s',w+'es',w.replace(/y$/,'ies'),...(o.past?[o.past,o.pp,w+'ing',w+w.slice(-1)+'ing',e+'ing']:o.pos==='형용사'?['er','est'].flatMap(x=>[w+x,e+x,w.replace(/y$/,'i')+x]):[])]};
 const hl=(t,o)=>esc(t).replace(new RegExp('\\b('+[...new Set(forms(o))].sort((a,b)=>b.length-a.length).join('|')+')\\b','gi'),'<mark>$1</mark>');
 const syl=o=>o.syl.split('·').map(x=>x===x.toUpperCase()&&/[A-Z]/.test(x)?`<b>${x.toLowerCase()}</b>`:x).join(' · ');
@@ -223,7 +225,7 @@ function run(list,t,fn,ex=false,key=''){end=fn;isEx=ex;title=t;rk=key;let v=key&
 function step(){if(i>=q.length)return fin();cur=q[i];put(i);const c=cur,o=c.o;
  const head=`<div class="top">${MAIN}<b>${title} ${i+1} / ${q.length}</b><button class="plain" id="quit">단계 고르기</button></div><div class="bar"><i style="width:${i/q.length*100}%"></i></div>${from?'<p class="s cont">지난번에 하던 곳부터 이어서 해요. <button class="plain" id="zero">처음부터 하기</button></p>':''}`;const was=from;from=false;
  const next='<button class="go" id="nx">다음</button>';
- if(c.t==='card')show(head+`<div class="card"><div class="w">${o.w}</div><p class="s">[${o.ipa}]</p><p class="m">${pos(o.pos||'동사')}${o.ko}</p>${o.past?`<p class="s">${o.w} – ${o.past} – ${o.pp}</p>`:''}<div class="row">${snd(o.w,'단어 듣기')}${snd(o.e1,'문장 듣기')}</div><div class="pat"><p class="en">${hl(o.e1,o)}</p><p>${o.k1}</p></div></div>`+next);
+ if(c.t==='card')show(head+`<div class="card"><div class="w">${o.w}</div><p class="s">[${o.ipa}]</p><p class="m">${pos(o.pos||'동사')}${o.ko}</p>${o.past?`<p class="s">${o.w} – ${irr(o.w,o.past)?`<b class="ir">${o.past} – ${o.pp}</b>`:o.past+' – '+o.pp}</p>`:''}<div class="row">${snd(o.w,'단어 듣기')}${snd(o.e1,'문장 듣기')}</div><div class="pat"><p class="en">${hl(o.e1,o)}</p><p>${o.k1}</p></div></div>`+next);
  else if(c.t==='pron')pron(head,next,o);
  else if(c.t==='pat')show(head+`<div class="card"><div class="w">${o.w}</div><div class="pat"><b class="en">${esc(o.pat)}</b><p>${esc(o.patko)}</p></div>${[1,2].map(n=>`<p class="en" style="margin-top:16px">${hl(o['e'+n],o)}</p><p>${o['k'+n]}</p>${snd(o['e'+n])}`).join('')}</div>`+next);
  else if(c.t==='mc'){const L=c.list||sh([c.a,...c.x]);show(head+`<div class="card"><p class="s">${c.h}</p>${c.b}<div class="opts">${L.map((x,j)=>`<button data-j="${j}">${esc(x)}</button>`).join('')}</div><div id="fb" aria-live="polite"></div></div>`);
