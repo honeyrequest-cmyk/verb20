@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>메타민지클래스 어휘학습</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>메타보카 | 메타민지클래스</title>
 <meta name="claude:search" content="영어 단어 20개를 뜻, 발음, 구문, 영작 순서로 익히는 단어 연습장. 이름을 넣으면 자기 단어 20개가 열리고, 다섯 개씩 네 묶음을 연습한 뒤 마무리 시험을 본다. 노란 바탕에 큰 흰 단어 카드가 있는 모바일 화면.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Outfit:wght@600;800&display=swap">
 <style>
@@ -59,7 +59,7 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}
 /* 첫 화면 */
 main:has(.hero){max-width:480px}.hero{position:relative;color:#fff;padding:clamp(6px,3vh,30px) 0 0}
 .hero::before{content:"";position:absolute;z-index:-1;top:-20px;bottom:84px;left:50%;width:100vw;transform:translateX(-50%);background:light-dark(#5a2fd0,#4a2bb0);border-radius:0 0 36px 36px}
-.hero h1{font-size:clamp(52px,16vw,76px);line-height:1.05;letter-spacing:-.045em;margin:0 0 clamp(20px,3.6vh,32px)}.hero h1 small{display:block;font-size:18px;font-weight:600;letter-spacing:0;line-height:1.5;color:#ffd23f}
+.hero h1{font-size:clamp(52px,16vw,76px);line-height:1.05;letter-spacing:-.045em;margin:0 0 clamp(20px,3.6vh,32px)}.hero h1 em{display:block;font-size:17px;font-style:normal;font-weight:500;letter-spacing:0;line-height:1.5;margin-top:10px}.hero h1 small{display:block;font-size:18px;font-weight:600;letter-spacing:0;line-height:1.5;color:#ffd23f}
 .deck{position:relative;margin:0 6px clamp(26px,4.6vh,42px)}.deck::before,.deck::after{content:"";position:absolute;inset:0;border-radius:22px;z-index:-1}
 .deck::before{background:#ff8fb1;transform:rotate(-4deg)}.deck::after{background:#8fe0c4;transform:rotate(3deg)}
 .face{background:var(--card);color:var(--ink);border-radius:22px;padding:18px 20px 14px;box-shadow:0 10px 24px #241a4d2e}
@@ -180,7 +180,7 @@ const exam=()=>{const v=sh(W);return[...v.slice(0,7).map(Q.spell),...v.slice(7,1
 let q=[],i=0,tot=0,cur=null,first=0,quiz=0,miss=[],end=null,isEx=false,title='',rk='',again=null,from=false;
 const MAIN='<button class="plain mn" id="mn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z" fill="currentColor"/></svg>메인</button>';
 const show=h=>{synth?.cancel();app.innerHTML=h;scrollTo(0,0)};
-function login(msg=''){show(`<div class="hero"><h1><small>메타민지클래스</small> 어휘학습</h1><div class="deck"><div class="face"><div class="w">imagine</div><div class="say"></div><div class="tabs">${STEP.map((t,j)=>`<button type="button" data-d="${j}" aria-pressed="false">${t}</button>`).join('')}</div></div></div></div><form class="card" id="f"><label for="nm"><b>이름</b></label><input id="nm" autocomplete="off" placeholder="이름을 쓰세요" style="margin:8px 0 12px"><p id="er" role="alert" class="s">${msg}</p><button class="go">내 단어 열기</button></form>`);
+function login(msg=''){show(`<div class="hero"><h1><small>메타민지클래스</small> 메타보카<em>외우는 단어에서, 쓰는 단어로</em></h1><div class="deck"><div class="face"><div class="w">imagine</div><div class="say"></div><div class="tabs">${STEP.map((t,j)=>`<button type="button" data-d="${j}" aria-pressed="false">${t}</button>`).join('')}</div></div></div></div><form class="card" id="f"><label for="nm"><b>이름</b></label><input id="nm" autocomplete="off" placeholder="이름을 쓰세요" style="margin:8px 0 12px"><p id="er" role="alert" class="s">${msg}</p><button class="go">내 단어 열기</button></form>`);
  $('#f').onsubmit=e=>{e.preventDefault();if(!open($('#nm').value)){$('#er').textContent='이름을 찾지 못했어요. 이름을 다시 확인해 주세요.';$('#nm').select()}};
  demo()}
 const DEMO=[pos('동사')+'상상하다','<span class="en" style="font-size:24px">i · <b>MAG</b> · ine</span>','<span><span class="en"><b>imagine</b> + ~ing</span><br>~하는 것을 상상하다</span>','<span class="en">I often <b>imagine</b> traveling to space.</span>'];
@@ -218,7 +218,7 @@ function home(){const n=Object.keys(S.done).length,b=S.ex.length?Math.max(...S.e
  if(hd.length)$('#hd').onclick=()=>run(()=>hd.flatMap(o=>[Q.card(o),Q.spell(o),Q.pick(o),Q.write(o)]),'다시 연습',()=>'자주 틀리는 단어 다시 연습');
  $('#cp').onclick=async()=>{const t=$('#rep');try{await navigator.clipboard.writeText(t.value);$('#cp').textContent='복사했어요'}catch(e){t.focus();t.select();$('#cp').textContent='위 글을 길게 눌러 복사하세요'}}}
 const sentQ=()=>{const a=T?[]:(LS.get('v20-q-'+hid)||[]).slice(-10).reverse();return a.length?`<details><summary>내가 보낸 질문 ${a.length}개</summary>${a.map(x=>`<p>${esc(x.text)}<br><span class="s">${at(x.t)}, ${x.ok?'보냄':'보내는 중'}</span></p>`).join('')}</details>`:''};
-function report(){const l=[`[메타민지클래스 어휘학습] ${name} ${no+1}회 ${new Date().toLocaleDateString('ko-KR')}`,`완료 ${Object.keys(S.done).length} / 16단계`];if(S.ex.length)l.push('마무리 시험 '+S.ex.slice(-3).map(x=>`${pt(x[1])}점 (${x[0]})`).join(', '));const h=W.filter(o=>S.hard[o.w]).map(o=>o.w);if(h.length)l.push('자주 틀리는 단어: '+h.join(', '));const w=W.filter(o=>S.own[o.w]);if(w.length)l.push('','내가 쓴 문장',...w.map(o=>`- ${o.w}: ${S.own[o.w]}`));return l.join('\n')}
+function report(){const l=[`[메타민지클래스 메타보카] ${name} ${no+1}회 ${new Date().toLocaleDateString('ko-KR')}`,`완료 ${Object.keys(S.done).length} / 16단계`];if(S.ex.length)l.push('마무리 시험 '+S.ex.slice(-3).map(x=>`${pt(x[1])}점 (${x[0]})`).join(', '));const h=W.filter(o=>S.hard[o.w]).map(o=>o.w);if(h.length)l.push('자주 틀리는 단어: '+h.join(', '));const w=W.filter(o=>S.own[o.w]);if(w.length)l.push('','내가 쓴 문장',...w.map(o=>`- ${o.w}: ${S.own[o.w]}`));return l.join('\n')}
 function run(list,t,fn,ex=false,key=''){end=fn;isEx=ex;title=t;rk=key;let v=key&&R[key],w=null;try{w=v&&back(v)}catch(e){}
  again=()=>{q=list();i=0;first=0;miss=[];quiz=q.filter(x=>'mc type arr'.includes(x.t)).length;from=false;step()};
  if(!w||!v.i)return again();q=w;i=v.i;first=v.f;quiz=v.z;miss=v.m.map(n=>W[n]);from=true;step()}
@@ -289,14 +289,14 @@ const mlist=a=>a.map(o=>`<div class="mc"><p class="en">${hl(S.own[o.w],o)}</p><b
 const mbind=()=>app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>card(W.find(o=>o.w===b.dataset.c)));
 const TH=[['노랑','#ffd23f','#5a2fd0','#ff8fb1','#ffe48a'],['보라','#5a2fd0','#ffd23f','#8fe0c4','#d9ccff'],['분홍','#ff8fb1','#5a2fd0','#ffd23f','#ffd0de'],['민트','#8fe0c4','#5a2fd0','#ff8fb1','#c5f3e2']]; // 이름, 바탕, 뒤 카드 1·2, 형광펜
 async function draw(o,t,nm){const F="Outfit,'Gothic A1','Malgun Gothic',sans-serif",text=S.own[o.w];
- try{await Promise.race([Promise.all([document.fonts.load('800 80px Outfit','Aa'),document.fonts.load("800 40px 'Gothic A1'",'가'+o.ko+name+'메타민지클래스어휘학습')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ try{await Promise.race([Promise.all([document.fonts.load('800 80px Outfit','Aa'),document.fonts.load("800 40px 'Gothic A1'",'가'+o.ko+name+'메타민지클래스메타보카')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  const c=document.createElement('canvas');c.width=c.height=1080;const g=c.getContext('2d'),[,bg,a,b,hi]=TH[t];g.fillStyle=bg;g.fillRect(0,0,1080,1080);
  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()},tilt=(d,f)=>{g.save();g.translate(540,500);g.rotate(d*Math.PI/180);g.fillStyle=f;rr(-440,-370,880,740,56);g.restore()};
  tilt(-4,a);tilt(3,b);g.fillStyle='#fff';rr(100,130,880,740,56);g.textBaseline='alphabetic';
  g.fillStyle='#5a2fd0';g.font='800 54px '+F;g.fillText(o.w,160,236);const ww=g.measureText(o.w).width;g.fillStyle='#5b5279';g.font='600 32px '+F;let ko=o.ko;while(ko.length>2&&g.measureText(ko).width>740-ww)ko=ko.slice(0,-1);g.fillText(ko===o.ko?ko:ko.replace(/[, ]+$/,'')+'…',160+ww+24,234);
  const key=new RegExp('^[^A-Za-z]*('+forms(o).join('|')+')[^A-Za-z]*$','i');let z=92,L;for(;z>=30;z-=2){g.font='800 '+z+'px '+F;L=[[]];let x=0;const sp=g.measureText(' ').width;for(const w of text.split(/\s+/)){const m=g.measureText(w).width;if(x&&x+m>760){L.push([]);x=0}L.at(-1).push([w,x,m]);x+=m+sp}if(L.length*z*1.28<=540&&L.every(l=>l.at(-1)[1]+l.at(-1)[2]<=760))break}
  const lh=z*1.28,y0=560-L.length*lh/2+z*.86;L.forEach((l,j)=>l.forEach(([w,x,m])=>{const y=y0+j*lh;if(key.test(w)){g.fillStyle=hi;g.fillRect(160+x-8,y-z*.42,m+16,z*.56)}g.fillStyle='#241a4d';g.fillText(w,160+x,y)}));
- g.fillStyle=t===1?'#fff':'#241a4d';g.font='800 36px '+F;g.fillText('메타민지클래스 어휘학습',100,985);if(nm){g.textAlign='right';g.fillText(name,980,985)}
+ g.fillStyle=t===1?'#fff':'#241a4d';g.font='800 36px '+F;g.fillText('메타민지클래스 메타보카',100,985);if(nm){g.textAlign='right';g.fillText(name,980,985)}
  return new Promise(r=>c.toBlob(r,'image/png'))}
 function card(o){let t=0,nm=false,blob=null,url='',seq=0;show(`<div class="top">${MAIN}<b>내 문장 카드</b><button class="plain" id="quit">단계 고르기</button></div><img id="im" class="pic" width="1080" height="1080" alt="${esc(S.own[o.w])}"><div class="th">${TH.map((x,j)=>`<button data-h="${j}" aria-label="${x[0]}" aria-pressed="${!j}" style="background:${x[1]}"></button>`).join('')}<label><input type="checkbox" id="nk"> 이름 넣기</label></div><button class="go" id="sv">그림 저장하기</button><button class="ask" id="sr" hidden>친구나 가족에게 보내기</button><p class="s">저장이 안 되면 그림을 길게 눌러 저장하세요.</p>`);
  $('#mn').onclick=board;$('#quit').onclick=home;const im=$('#im'),fn='my-sentence-'+o.w+'.png';
