@@ -244,11 +244,37 @@ function mark(ok,after,s,maybe){const o=cur.o;if(!cur.re){if(ok)first++;else mis
  if(!ok&&!isEx)q.push({...cur,re:1});put(i+1);
  $('#fb').innerHTML=`<div class="fb"><b class="${ok?'good':'bad'}">${ok?'맞았어요':'다시 볼 문제예요'}</b><p>${after}</p>${s?snd(s):''}</div>${maybe?'<p class="s">뜻이 같은 다른 표현을 썼다면 민지쌤께 확인받으세요.</p>'+(SHEET?'<button type="button" id="mk" style="margin-bottom:10px">내 문장 보내고 확인받기</button>':''):''}<button type="button" class="go" id="nx">다음</button>`;
  const c=cur,mk=$('#mk');if(mk)mk.onclick=()=>ask(c,$('#in').value.trim());const n=$('#nx');n.onclick=()=>{i++;step()};setTimeout(()=>n.focus({preventScroll:true}),60);n.scrollIntoView({block:'nearest'})}
-function pron(head,next,o){show(head+`<div class="card"><p class="syl">${syl(o)}</p><p class="s">[${o.ipa}]</p><p>${o.tip}</p><div class="row">${synth?snd(o.w,'단어 듣기')+snd(o.w,'천천히 듣기','.55')+snd(o.e1,'문장 듣기'):'<span class="s">이 기기에서는 소리가 나오지 않아요. 크롬이나 사파리로 열어 주세요.</span>'}</div><div class="pat"><p class="en">${hl(o.e1,o)}</p><p>${o.k1}</p></div><p class="s">듣고 바로 세 번 따라 말하세요. 색깔 있는 곳을 세게 읽어요.</p>${SR?'<button id="mic">내 발음 확인하기</button><p id="mr" aria-live="polite"></p>':''}</div>`+next);
- if(SR)$('#mic').onclick=()=>{synth?.cancel();const r=new SR(),b=$('#mic'),m=$('#mr');let got=false;r.lang='en-US';r.maxAlternatives=5;b.disabled=true;m.textContent='듣고 있어요. 단어를 말하세요.';
-  r.onresult=e=>{got=true;const a=[...e.results[0]].map(x=>x.transcript.toLowerCase()),ok=a.some(t=>norm(t).split(' ').some(x=>forms(o).includes(x)));m.innerHTML=ok?'<b class="good">또렷하게 잘 들렸어요.</b>':`<b class="bad">"${esc(a[0])}"처럼 들렸어요.</b> 한 번 더 듣고 말해 보세요.`};
-  r.onerror=e=>{got=true;m.textContent=e.error==='not-allowed'?'마이크를 허용하면 발음을 확인할 수 있어요.':'소리가 잘 안 들렸어요. 다시 눌러 주세요.'};
-  r.onend=()=>{b.disabled=false;if(!got)m.textContent='소리가 잘 안 들렸어요. 다시 눌러 주세요.'};try{r.start()}catch(e){b.remove();m.textContent=''}}}
+function pron(head,next,o){show(head+`<div class="card"><p class="syl">${syl(o)}</p><p class="s">[${o.ipa}]</p><p>${o.tip}</p><div class="row">${synth?snd(o.w,'단어 듣기')+snd(o.w,'천천히 듣기','.55')+snd(o.e1,'문장 듣기'):'<span class="s">이 기기에서는 소리가 나오지 않아요. 크롬이나 사파리로 열어 주세요.</span>'}</div><div class="pat"><p class="en">${hl(o.e1,o)}</p><p>${o.k1}</p></div><p class="s">듣고 바로 세 번 따라 말하세요. 색깔 있는 곳을 세게 읽어요.</p>${SR||REC?`<button id="mic">${SR?'내 발음 확인하기':'내 목소리 녹음해서 들어 보기'}</button><p id="mr" aria-live="polite"></p><div id="mh"></div>`:''}</div>`+next);
+ const mb=$('#mic');if(mb)mb.onclick=()=>SR?hear(o):record(o,mb)}
+/* 발음 확인: 기기마다 멈추는 방식이 달라서 8초 안에 반드시 끝낸다 */
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),INAPP=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(UA),OTHER=IOS?INAPP||/CriOS|FxiOS|EdgiOS|SamsungBrowser/.test(UA):INAPP||/SamsungBrowser/.test(UA);
+const REC=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+const SAME={break:'brake',steal:'steel',wait:'weight',weak:'week',fair:'fare',principle:'principal',waste:'waist',whether:'weather',vary:'very',bury:'berry',poor:'pour',earn:'urn'};
+const heard=(t,o)=>{const n=norm(t),F=[...forms(o),SAME[o.w]];return n.split(' ').some(x=>F.includes(x))||F.includes(n.replace(/ /g,''))};
+function micHelp(k,o){const br=IOS?'사파리로':'크롬으로',L=[];
+ if(OTHER)L.push(`이 화면을 <b>${br}</b> 열어 주세요. ${INAPP?(IOS?'공유 버튼에서 Safari로 열기를 누르면 돼요.':'오른쪽 아래나 위의 ⋮에서 다른 브라우저로 열기를 누르면 돼요.'):'주소를 복사해 붙여 넣으면 돼요.'}`);
+ if(k==='not-allowed')L.push(IOS?'설정 → 앱 → Safari → 마이크를 <b>허용</b>으로 바꾸고 새로고침하세요.':'주소창 왼쪽 아이콘 → 권한 → 마이크를 <b>허용</b>으로 바꾸고 새로고침하세요.');
+ if(IOS&&k!=='network')L.push('설정 → 일반 → 키보드 → <b>받아쓰기</b>를 켜 주세요. 그래도 안 되면 설정에서 <b>Siri</b>도 켜 주세요.');
+ if(k==='network')L.push('인터넷 연결을 확인하고 다시 눌러 주세요.');
+ if(k==='silent')L.push('화면을 새로고침한 뒤, 듣기 버튼보다 발음 확인을 먼저 눌러 보세요.');
+ $('#mh').innerHTML=`${L.length?`<ul class="s" style="text-align:left;margin:6px 0 10px;padding-left:20px;line-height:1.6">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${REC?'<button id="rc">내 목소리 녹음해서 들어 보기</button>':''}<p class="s">확인 코드 ${esc(k)}</p>`;
+ const b=$('#rc');if(b)b.onclick=()=>record(o,b)}
+function hear(o){synth?.cancel();const b=$('#mic'),m=$('#mr');let r,last='',end=false,t1;$('#mh').innerHTML='';
+ const done=(k,t)=>{if(end)return;end=true;clearTimeout(t1);try{r.abort()}catch(e){}if(!b.isConnected)return;b.disabled=false;
+  if(k==='ok')m.innerHTML='<b class="good">또렷하게 잘 들렸어요.</b>';
+  else if(k==='no')m.innerHTML=`<b class="bad">"${esc(t)}"처럼 들렸어요.</b> 한 번 더 듣고 말해 보세요.`;
+  else{m.textContent=k==='no-speech'?'소리가 안 들렸어요. 조금 더 크게 말해 주세요.':k==='not-allowed'?'마이크가 꺼져 있어요.':'이 기기에서 발음 확인이 바로 되지 않았어요.';micHelp(k,o)}};
+ try{r=new SR();r.lang='en-US';r.maxAlternatives=5;r.interimResults=true;
+  r.onresult=e=>{let fin=false;for(const x of e.results){for(const a of x)if(heard(a.transcript,o))return done('ok');if(x[0].transcript.trim())last=x[0].transcript.trim().toLowerCase();fin=fin||x.isFinal}if(fin&&last)done('no',last)};
+  r.onerror=e=>last?done('no',last):done(e.error||'error');r.onend=()=>last?done('no',last):done('no-speech');
+  b.disabled=true;m.textContent='듣고 있어요. 단어를 말하세요.';t1=setTimeout(()=>last?done('no',last):done('silent'),8000);r.start()}catch(e){done('start')}}
+async function record(o,b){synth?.cancel();const m=$('#mr'),lb=b.textContent;b.disabled=true;let st;
+ try{st=await navigator.mediaDevices.getUserMedia({audio:true});const R=new MediaRecorder(st),D=[];R.ondataavailable=e=>D.push(e.data);
+  await new Promise((ok,no)=>{R.onstop=ok;R.onerror=no;R.start();m.textContent='녹음 중이에요. 단어를 말하세요.';setTimeout(()=>R.state!=='inactive'&&R.stop(),3000)});
+  st.getTracks().forEach(t=>t.stop());if(!b.isConnected)return;const url=URL.createObjectURL(new Blob(D,{type:R.mimeType}));
+  m.innerHTML=`원어민 소리와 내 목소리를 번갈아 들어 보세요.<br><button id="pm" style="margin-top:8px">내 목소리 듣기</button> ${synth?snd(o.w,'원어민 소리 듣기'):''}<br><span class="s">녹음은 저장되거나 전송되지 않아요.</span>`;$('#pm').onclick=()=>{synth?.cancel();new Audio(url).play()}
+ }catch(e){st?.getTracks().forEach(t=>t.stop());if(b.isConnected){m.textContent=e.name==='NotAllowedError'?'마이크가 꺼져 있어요.':'이 기기에서는 녹음이 되지 않아요.';if(!SR&&e.name==='NotAllowedError')micHelp('not-allowed',o)}}
+ if(b.isConnected){b.disabled=false;b.textContent=lb}}
 function arr(head,o){const T=o.e2.split(' ');let pool=sh(T.map((_,j)=>j)),use=[];if(pool.every((x,j)=>x===j))pool.reverse();const order=pool;
  show(head+`<div class="card"><p class="s">단어를 순서대로 눌러 문장을 만드세요.</p><p class="m">${o.k2}</p><div class="row slot" id="sl"></div><div class="row" id="po"></div><div id="fb" aria-live="polite"></div></div>`);
  const draw=()=>{$('#sl').innerHTML=use.map(j=>`<button data-u="${j}">${esc(T[j])}</button>`).join('');$('#po').innerHTML=order.filter(j=>!use.includes(j)).map(j=>`<button data-p="${j}">${esc(T[j])}</button>`).join('');
