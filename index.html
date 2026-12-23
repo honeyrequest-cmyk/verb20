@@ -108,13 +108,13 @@ const sync=log=>{if(!SHEET||T||!S)return;const n=JSON.stringify(S);if(!log&&(n==
 addEventListener('online',flush);
 
 /* 질문하기 */
-const KIND=['해석이 이해가 안 돼요','발음이 어려워요','왜 이게 답인지 모르겠어요','다른 질문이에요'];
+const KIND=['해석이 이해가 안 돼요','발음이 어려워요','왜 이게 답인지 모르겠어요','다른 질문이에요','내가 쓴 문장도 맞나요?'],CHK=4;
 const ctx=c=>{const o=c.o;if(!o)return title;const d=c.t==='card'||c.t==='pron'?o.e1:c.t==='pat'?o.e1+' / '+o.e2:c.t==='arr'?o.e2:c.long?o.wk+' → '+c.a[0]:c.t==='own'?'나만의 문장':/^빈칸/.test(c.h)?o.q:c.h;const v=$('#in')?.value.trim();return `${o.w} (${title})\n${d}${v?'\n학생이 쓴 답: '+v:''}`};
-function ask(c){const w=c?ctx(c):'',D=document.createElement('dialog');synth?.cancel();
- D.innerHTML=`<form><div class="top"><h2 style="margin:0">민지쌤께 질문하기</h2><button type="button" class="plain" id="qx">닫기</button></div>${w?'<p class="s">지금 보던 문제도 함께 전달돼요.</p>':''}<div class="opts">${KIND.map((k,j)=>`<button type="button" data-q="${j}" aria-pressed="false">${k}</button>`).join('')}</div><label for="qt"><b>질문</b></label><textarea id="qt" rows="4" maxlength="1000" placeholder="궁금한 것을 편하게 쓰세요." style="margin-top:6px"></textarea><p id="qe" role="alert" class="s"></p><button class="go" id="qs">보내기</button></form>`;
- document.body.append(D);const f=s=>D.querySelector(s);let k=-1;D.onclose=()=>D.remove();f('#qx').onclick=()=>D.close();
+function ask(c,mine=''){const w=c?ctx(c):'',D=document.createElement('dialog');synth?.cancel();
+ D.innerHTML=`<form><div class="top"><h2 style="margin:0">민지쌤께 질문하기</h2><button type="button" class="plain" id="qx">닫기</button></div>${w?'<p class="s">지금 보던 문제도 함께 전달돼요.</p>':''}${mine?`<p><b>${KIND[CHK]}</b></p>`:`<div class="opts">${KIND.slice(0,CHK).map((k,j)=>`<button type="button" data-q="${j}" aria-pressed="false">${k}</button>`).join('')}</div>`}<label for="qt"><b>${mine?'내가 쓴 문장':'질문'}</b></label><textarea id="qt" rows="4" maxlength="1000" placeholder="궁금한 것을 편하게 쓰세요." style="margin-top:6px"></textarea><p id="qe" role="alert" class="s"></p><button class="go" id="qs">보내기</button></form>`;
+ document.body.append(D);const f=s=>D.querySelector(s);let k=-1;if(mine){k=CHK;f('#qt').value=mine}D.onclose=()=>D.remove();f('#qx').onclick=()=>D.close();
  D.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{k=+b.dataset.q;D.querySelectorAll('[data-q]').forEach(z=>{z.classList.toggle('done',z===b);z.setAttribute('aria-pressed',z===b)})});
- f('form').onsubmit=async e=>{e.preventDefault();const t=f('#qt').value.trim();if(!t&&(!w||k<0||k===3)){f('#qe').textContent=w?'질문을 쓰거나 위에서 하나를 고르세요.':'질문을 써 주세요.';return}
+ f('form').onsubmit=async e=>{e.preventDefault();const t=f('#qt').value.trim();if(!t&&(!w||k<0||k===3||mine)){f('#qe').textContent=w?'질문을 쓰거나 위에서 하나를 고르세요.':'질문을 써 주세요.';return}
   if(T){f('#qe').textContent='선생님 화면에서는 보내지 않아요.';return}
   const u=uid(),b=f('#qs');b.disabled=true;b.textContent='보내는 중';LS.set('v20-q-'+hid,[...(LS.get('v20-q-'+hid)||[]),{uid:u,t:Date.now(),text:t||KIND[k]}].slice(-30));await send({a:'q',id:hid,uid:u,kind:KIND[k]||'',text:t,ctx:w});if(out().some(x=>x.uid===u))await flush();
   const wait=out().some(x=>x.uid===u);f('form').innerHTML=`<h2>${wait?'아직 보내지 못했어요':'민지쌤께 보냈어요'}</h2><p>${wait?'인터넷이 연결되면 자동으로 다시 보낼게요.':'선생님이 보고 답해 주실 거예요.'}</p><button type="button" class="go" id="qx2">${c?'하던 문제로 돌아가기':'닫기'}</button>`;f('#qx2').onclick=()=>{D.close();if(!c)home()}};
@@ -240,8 +240,8 @@ function step(){if(i>=q.length)return fin();cur=q[i];put(i);const c=cur,o=c.o;
 function mark(ok,after,s,maybe){const o=cur.o;if(!cur.re){if(ok)first++;else miss.push(o)}
  if(!ok)S.hard[o.w]=(S.hard[o.w]||0)+1;else if(cur.re||isEx){if(S.hard[o.w]>1)S.hard[o.w]--;else delete S.hard[o.w]}save();
  if(!ok&&!isEx)q.push({...cur,re:1});put(i+1);
- $('#fb').innerHTML=`<div class="fb"><b class="${ok?'good':'bad'}">${ok?'맞았어요':'다시 볼 문제예요'}</b><p>${after}</p>${s?snd(s):''}</div>${maybe?'<p class="s">뜻이 같은 다른 표현을 썼다면 선생님께 확인받으세요.</p>':''}<button type="button" class="go" id="nx">다음</button>`;
- const n=$('#nx');n.onclick=()=>{i++;step()};setTimeout(()=>n.focus({preventScroll:true}),60);n.scrollIntoView({block:'nearest'})}
+ $('#fb').innerHTML=`<div class="fb"><b class="${ok?'good':'bad'}">${ok?'맞았어요':'다시 볼 문제예요'}</b><p>${after}</p>${s?snd(s):''}</div>${maybe?'<p class="s">뜻이 같은 다른 표현을 썼다면 민지쌤께 확인받으세요.</p>'+(SHEET?'<button type="button" id="mk" style="margin-bottom:10px">내 문장 보내고 확인받기</button>':''):''}<button type="button" class="go" id="nx">다음</button>`;
+ const c=cur,mk=$('#mk');if(mk)mk.onclick=()=>ask(c,$('#in').value.trim());const n=$('#nx');n.onclick=()=>{i++;step()};setTimeout(()=>n.focus({preventScroll:true}),60);n.scrollIntoView({block:'nearest'})}
 function pron(head,next,o){show(head+`<div class="card"><p class="syl">${syl(o)}</p><p class="s">[${o.ipa}]</p><p>${o.tip}</p><div class="row">${synth?snd(o.w,'단어 듣기')+snd(o.w,'천천히 듣기','.55')+snd(o.e1,'문장 듣기'):'<span class="s">이 기기에서는 소리가 나오지 않아요. 크롬이나 사파리로 열어 주세요.</span>'}</div><div class="pat"><p class="en">${hl(o.e1,o)}</p><p>${o.k1}</p></div><p class="s">듣고 바로 세 번 따라 말하세요. 색깔 있는 곳을 세게 읽어요.</p>${SR?'<button id="mic">내 발음 확인하기</button><p id="mr" aria-live="polite"></p>':''}</div>`+next);
  if(SR)$('#mic').onclick=()=>{synth?.cancel();const r=new SR(),b=$('#mic'),m=$('#mr');let got=false;r.lang='en-US';r.maxAlternatives=5;b.disabled=true;m.textContent='듣고 있어요. 단어를 말하세요.';
   r.onresult=e=>{got=true;const a=[...e.results[0]].map(x=>x.transcript.toLowerCase()),ok=a.some(t=>norm(t).split(' ').some(x=>forms(o).includes(x)));m.innerHTML=ok?'<b class="good">또렷하게 잘 들렸어요.</b>':`<b class="bad">"${esc(a[0])}"처럼 들렸어요.</b> 한 번 더 듣고 말해 보세요.`};
